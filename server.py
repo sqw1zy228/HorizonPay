@@ -101,10 +101,12 @@ TERMS = page("Умови", """<h1>Умови користування</h1>
 
 
 def make_handler(bank, cfg, fetch_profile=roblox_profile, gate=None):
-    index = (ROOT / "web" / "index.html").read_bytes()
-    i18n = (ROOT / "web" / "i18n.js").read_bytes()
+    def find(folder, name):  # файл у своїй папці, а якщо папки немає (плоске завантаження) - поруч із server.py
+        return ROOT / folder / name if (ROOT / folder / name).exists() else ROOT / name
+    index = find("web", "index.html").read_bytes()
+    i18n = find("web", "i18n.js").read_bytes()
     # панель лежить поза web/: її код віддається тільки після входу
-    panel = (ROOT / "private" / "panel.js").read_text(encoding="utf-8")
+    panel = find("private", "panel.js").read_text(encoding="utf-8")
 
     class Handler(BaseHTTPRequestHandler):
         timeout = 20
