@@ -99,9 +99,15 @@ class Gate:
         self.bank.q("DELETE FROM gate_sessions WHERE tg_id=?", tg_id)
 
 
-def load_gate(bank, config_path, ids_text):
-    """Повертає Gate або None, якщо панель не налаштована."""
+def load_gate(bank, config_path, ids_text, hash_text=""):
+    """Повертає Gate або None, якщо панель не налаштована.
+    Хеш пароля береться зі змінної PANEL_HASH, а якщо її немає - з файлу panel.secret.json."""
     ids = {int(x) for x in (ids_text or "").replace(" ", "").split(",") if x.isdigit()}
+    hash_text = (hash_text or "").strip()
+    if hash_text:
+        salt, _, digest = hash_text.partition(":")
+        bytes.fromhex(salt), bytes.fromhex(digest)  # одразу видно, якщо хеш вставлено криво
+        return Gate(bank, {"hash": hash_text}, ids)
     path = Path(config_path)
     if not path.exists():
         return None

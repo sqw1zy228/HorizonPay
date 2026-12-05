@@ -342,7 +342,7 @@ def main():
            "rates": {"USD": env("EUR_USD") or "1.1218", "UAH": env("EUR_UAH") or "50.9254"}}
     staff = env("STAFF_CHAT_ID", "")
     bank = Bank(env("DB_PATH") or str(ROOT / "horizon.db"))
-    gate = load_gate(bank, env("PANEL_CONFIG") or ROOT / "panel.secret.json", env("ADMIN_IDS"))
+    gate = load_gate(bank, env("PANEL_CONFIG") or ROOT / "panel.secret.json", env("ADMIN_IDS"), env("PANEL_HASH"))
     bot = Bot(bank, token, public_url, int(staff) if staff else None, admin_ids=gate.ids if gate else ())
     threading.Thread(target=bot.run, daemon=True).start()
     port = int(env("PORT") or 8080)
@@ -351,7 +351,7 @@ def main():
     if not staff:
         print("STAFF_CHAT_ID порожній: скриншоти та повідомлення боту отримає в особисті власник панелі.")
     if not gate:
-        print("Увага: адмін-панель вимкнена: немає panel.secret.json. Створіть його: python3 set_password.py")
+        print("Увага: адмін-панель вимкнена: немає panel.secret.json. Створіть його: python3 set_password.py або задайте PANEL_HASH")
     print(f"Horizon Pay працює на порту {port}")
     ThreadingHTTPServer(("0.0.0.0", port), make_handler(bank, cfg, gate=gate)).serve_forever()
 
